@@ -1,0 +1,6 @@
+<!-- Placeholder for home hero image -->
+<svg width="600" height="400" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="400" fill="#f0f0f0"/>
+  <circle cx="300" cy="200" r="50" fill="#387ed1"/>
+  <text x="300" y="280" text-anchor="middle" fill="#333" font-family="Arial, sans-serif" font-size="18">Trading Platform</text>
+</svg>

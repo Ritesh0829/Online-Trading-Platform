@@ -1,60 +1,51 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Navbar() {
   return (
-    <nav
-      class="navbar navbar-expand-lg border-bottom"
-      style={{ backgroundColor: "#FFF" }}
-    >
-      <div class="container p-2">
-        <a class="navbar-brand" href="#">
-          <img
-            src="media/images/logo.svg"
-            style={{ width: "25%" }}
-            alt="Logo"
-          />
-        </a>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent"
-          aria-controls="navbarSupportedContent"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <form class="d-flex" role="search">
-            <ul class="navbar-nav mb-lg-0">
-              <li class="nav-item">
-                <a class="nav-link active" aria-current="page" href="#">
-                  Signup
-                </a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link active" href="#">
-                  About
-                </a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link active" href="#">
-                  Product
-                </a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link active" href="#">
-                  Pricing
-                </a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link active" href="#">
-                  Support
-                </a>
-              </li>
-            </ul>
-          </form>
+    <nav className="navbar shadow">
+      <div className="container">
+        <div className="d-flex justify-content-between align-items-center w-100 py-2">
+          <Link to="/" className="navbar-brand">
+            <img
+              src="media/images/logo.svg"
+              style={{ height: "40px" }}
+              alt="Logo"
+            />
+          </Link>
+          
+          <ul className="navbar-nav d-flex" style={{ flexDirection: "row", gap: "2rem", alignItems: "center" }}>
+            <li>
+              <Link to="/about" className="nav-link">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link to="/product" className="nav-link">
+                Product
+              </Link>
+            </li>
+            <li>
+              <Link to="/pricing" className="nav-link">
+                Pricing
+              </Link>
+            </li>
+            <li>
+              <Link to="/support" className="nav-link">
+                Support
+              </Link>
+            </li>
+            <li>
+              <Link to="/login" className="nav-link text-primary">
+                Login
+              </Link>
+            </li>
+            <li>
+              <Link to="/signup" className="btn btn-primary">
+                Signup
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </nav>

@@ -1,10 +1,33 @@
+:root {
+  --primary-color: #387ed1;
+  --secondary-color: #4184f3;
+  --success-color: #28a745;
+  --danger-color: #dc3545;
+  --warning-color: #ffc107;
+  --light-color: #f8f9fa;
+  --dark-color: #212529;
+  --gray-color: #6c757d;
+  --white-color: #ffffff;
+  --border-color: #dee2e6;
+  --shadow-color: rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s ease;
+  --border-radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: var(--light-color);
+  color: var(--dark-color);
+  line-height: 1.6;
 }
 
 code {
@@ -14,18 +37,23 @@ code {
 
 .dashboard-container {
   width: 100%;
-  height: 90vh;
+  height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   box-sizing: border-box;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
 .content {
-  flex-basis: 68%;
+  flex-basis: 70%;
   height: 100%;
   box-sizing: border-box;
   overflow-y: auto;
-  padding: 3% 2%;
+  padding: 2rem;
+  background: var(--white-color);
+  margin: 1rem;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 6px var(--shadow-color);
 }
 
 .funds {
@@ -34,29 +62,46 @@ code {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--light-color);
+  border-radius: var(--border-radius);
 }
 
 .funds p {
-  font-size: 0.8rem;
-  color: rgb(179, 179, 179);
-  margin-right: 8px;
+  font-size: 0.9rem;
+  color: var(--gray-color);
+  margin-right: 15px;
+  font-weight: 500;
 }
 
 .btn {
   text-decoration: none;
-  padding: 10px 20px;
-  border-radius: 2px;
-  color: #fff;
-  margin-right: 2px;
-  margin-left: 2px;
+  padding: 0.7rem 1.5rem;
+  border-radius: var(--border-radius);
+  color: var(--white-color);
+  margin-right: 0.5rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-block;
+  text-align: center;
+  box-shadow: 0 2px 4px var(--shadow-color);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px var(--shadow-color);
+  text-decoration: none;
 }
 
 .btn-green {
-  background: #4caf50;
+  background: var(--success-color);
 }
 
 .btn-blue {
-  background: #4184f3;
+  background: var(--primary-color);
 }
 
 .row {
