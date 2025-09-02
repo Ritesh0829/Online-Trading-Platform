@@ -8,6 +8,7 @@ const cors = require("cors");
 const { HoldingsModel } = require("./model/HoldingsModel");
 const { PositionsModel } = require("./model/PositionsModel");
 const { OrdersModel } = require("./model/OrdersModel");
+const { UserModel } = require("./model/UserModel");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
@@ -22,8 +23,25 @@ app.post("/signup", async (req, res) => {
   try {
     const { name, email, password, mobile } = req.body;
     
-    // In a real app, you would hash the password and check if user exists
-    console.log("Signup attempt:", { name, email, mobile });
+    // Check if user already exists
+    const existingUser = await UserModel.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "User with this email already exists"
+      });
+    }
+    
+    // Create new user
+    const newUser = new UserModel({
+      name,
+      email,
+      password, // In production, hash this password
+      mobile
+    });
+    
+    await newUser.save();
+    console.log("User created:", { name, email, mobile });
     
     res.status(200).json({
       success: true,
@@ -31,6 +49,7 @@ app.post("/signup", async (req, res) => {
       user: { name, email }
     });
   } catch (error) {
+    console.error("Signup error:", error);
     res.status(500).json({
       success: false,
       message: "Signup failed. Please try again."
@@ -42,23 +61,34 @@ app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     
-    // In a real app, you would validate credentials against database
-    console.log("Login attempt:", { email });
+    // Find user in database
+    const user = await UserModel.findOne({ email });
     
-    if (email && password) {
-      res.status(200).json({
-        success: true,
-        message: "Login successful!",
-        user: { email },
-        dashboardUrl: "http://localhost:3001"
-      });
-    } else {
-      res.status(400).json({
+    if (!user) {
+      return res.status(400).json({
         success: false,
-        message: "Please provide email and password"
+        message: "User not found. Please signup first."
       });
     }
+    
+    // In production, compare hashed passwords
+    if (user.password !== password) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid password"
+      });
+    }
+    
+    console.log("Login successful:", { email });
+    
+    res.status(200).json({
+      success: true,
+      message: "Login successful!",
+      user: { email: user.email, name: user.name },
+      dashboardUrl: "http://localhost:3001"
+    });
   } catch (error) {
+    console.error("Login error:", error);
     res.status(500).json({
       success: false,
       message: "Login failed. Please try again."
@@ -179,19 +209,38 @@ app.get("/addHoldings", async (req, res) => {
     },
   ];
 
-  tempHoldings.forEach((item) => {
-    let newHolding = new HoldingsModel({
-      name: item.name,
-      qty: item.qty,
-      avg: item.avg,
-      price: item.price,
-      net: item.net,
-      day: item.day,
+  try {
+    // Clear existing holdings first (optional)
+    await HoldingsModel.deleteMany({});
+    
+    // Save all holdings with proper async handling
+    const holdingPromises = tempHoldings.map(async (item) => {
+      const newHolding = new HoldingsModel({
+        name: item.name,
+        qty: item.qty,
+        avg: item.avg,
+        price: item.price,
+        net: item.net,
+        day: item.day,
+        isLoss: item.isLoss || false,
+      });
+      return await newHolding.save();
     });
 
-    newHolding.save();
-  });
-  res.send("Done!");
+    await Promise.all(holdingPromises);
+    
+    res.status(200).json({
+      success: true,
+      message: "Holdings added successfully!",
+      count: tempHoldings.length
+    });
+  } catch (error) {
+    console.error("Error adding holdings:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to add holdings"
+    });
+  }
 });
 
 app.get("/addPositions", async (req, res) => {
@@ -245,21 +294,52 @@ app.get("/allPositions", async (req, res) => {
   res.json(allPositions);
 });
 
+app.get("/allOrders", async (req, res) => {
+  try {
+    let allOrders = await OrdersModel.find({});
+    res.json(allOrders);
+  } catch (error) {
+    console.error("Error fetching orders:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch orders"
+    });
+  }
+});
+
 app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-  });
+  try {
+    let newOrder = new OrdersModel({
+      name: req.body.name,
+      qty: req.body.qty,
+      price: req.body.price,
+      mode: req.body.mode,
+    });
 
-  newOrder.save();
+    await newOrder.save();
+    console.log("Order saved:", newOrder);
 
-  res.send("Order saved!");
+    res.status(200).json({
+      success: true,
+      message: "Order saved successfully!",
+      order: newOrder
+    });
+  } catch (error) {
+    console.error("Order saving error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to save order. Please try again."
+    });
+  }
 });
 
 app.listen(PORT, () => {
-  console.log("App started!");
-  mongoose.connect(uri);
-  console.log("DB started!");
+  console.log("App started on port:", PORT);
+  mongoose.connect(uri)
+    .then(() => {
+      console.log("DB connected successfully!");
+    })
+    .catch((error) => {
+      console.error("DB connection failed:", error);
+    });
 });
